@@ -1,0 +1,440 @@
+# WRDS/Compustat Item Code Mapping
+# Maps Compustat data item codes to standardized line item names
+# Version: 1.0.0
+
+# Income Statement Items
+income_statement:
+  # Revenue
+  revt:
+    name: revenue
+    statement: income_statement
+    description: Total Revenue
+    synonyms: [sale, revenue_total]
+
+  sale:
+    name: revenue
+    statement: income_statement
+    description: Sales/Revenue (alternative)
+
+  # Cost of Revenue
+  cogs:
+    name: cost_of_goods_sold
+    statement: income_statement
+    description: Cost of Goods Sold
+
+  # Gross Profit
+  gp:
+    name: gross_profit
+    statement: income_statement
+    description: Gross Profit
+
+  # Operating Expenses
+  xsga:
+    name: sg_and_a_expense
+    statement: income_statement
+    description: Selling, General & Administrative Expense
+
+  xrd:
+    name: research_and_development
+    statement: income_statement
+    description: Research & Development Expense
+
+  dp:
+    name: depreciation_and_amortization
+    statement: income_statement
+    description: Depreciation & Amortization
+
+  # Operating Income
+  oibdp:
+    name: operating_income_before_da
+    statement: income_statement
+    description: Operating Income Before Depreciation
+
+  ebitda:
+    name: ebitda
+    statement: income_statement
+    description: EBITDA
+
+  ebit:
+    name: ebit
+    statement: income_statement
+    description: EBIT (Earnings Before Interest & Tax)
+
+  # Interest & Tax
+  xint:
+    name: interest_expense
+    statement: income_statement
+    description: Interest Expense
+
+  txt:
+    name: income_tax_expense
+    statement: income_statement
+    description: Income Taxes Total
+
+  # Net Income
+  ni:
+    name: net_income
+    statement: income_statement
+    description: Net Income
+
+# Balance Sheet Items - Assets
+balance_sheet_assets:
+  # Total Assets
+  at:
+    name: total_assets
+    statement: balance_sheet
+    description: Total Assets
+
+  # Current Assets
+  act:
+    name: total_current_assets
+    statement: balance_sheet
+    description: Current Assets Total
+
+  che:
+    name: cash_and_equivalents
+    statement: balance_sheet
+    description: Cash and Short-Term Investments
+
+  rect:
+    name: accounts_receivable
+    statement: balance_sheet
+    description: Receivables Total
+
+  invt:
+    name: inventory
+    statement: balance_sheet
+    description: Inventories Total
+
+  aco:
+    name: other_current_assets
+    statement: balance_sheet
+    description: Other Current Assets
+
+  # Non-Current Assets
+  ppent:
+    name: property_plant_equipment_net
+    statement: balance_sheet
+    description: Property, Plant & Equipment - Net
+
+  ppegt:
+    name: property_plant_equipment_gross
+    statement: balance_sheet
+    description: Property, Plant & Equipment - Gross
+
+  gdwl:
+    name: goodwill
+    statement: balance_sheet
+    description: Goodwill
+
+  intan:
+    name: intangible_assets
+    statement: balance_sheet
+    description: Intangible Assets
+
+  ao:
+    name: other_assets
+    statement: balance_sheet
+    description: Other Assets
+
+# Balance Sheet Items - Liabilities
+balance_sheet_liabilities:
+  # Total Liabilities
+  lt:
+    name: total_liabilities
+    statement: balance_sheet
+    description: Total Liabilities
+
+  # Current Liabilities
+  lct:
+    name: total_current_liabilities
+    statement: balance_sheet
+    description: Current Liabilities Total
+
+  dlc:
+    name: current_portion_of_debt
+    statement: balance_sheet
+    description: Debt in Current Liabilities
+
+  ap:
+    name: accounts_payable
+    statement: balance_sheet
+    description: Accounts Payable
+
+  txp:
+    name: taxes_payable
+    statement: balance_sheet
+    description: Income Taxes Payable
+
+  lco:
+    name: other_current_liabilities
+    statement: balance_sheet
+    description: Other Current Liabilities
+
+  # Non-Current Liabilities
+  dltt:
+    name: long_term_debt
+    statement: balance_sheet
+    description: Long-Term Debt Total
+
+  lo:
+    name: other_liabilities
+    statement: balance_sheet
+    description: Other Liabilities
+
+# Balance Sheet Items - Equity
+balance_sheet_equity:
+  seq:
+    name: total_stockholders_equity
+    statement: balance_sheet
+    description: Stockholders Equity Total
+
+  ceq:
+    name: common_equity
+    statement: balance_sheet
+    description: Common Equity
+
+  re:
+    name: retained_earnings
+    statement: balance_sheet
+    description: Retained Earnings
+
+  pstk:
+    name: preferred_stock
+    statement: balance_sheet
+    description: Preferred Stock
+
+  caps:
+    name: additional_paid_in_capital
+    statement: balance_sheet
+    description: Capital Surplus (APIC)
+
+  tstkp:
+    name: treasury_stock
+    statement: balance_sheet
+    description: Treasury Stock (at cost)
+
+# Cash Flow Statement Items
+cash_flow_statement:
+  # Operating Activities
+  oancf:
+    name: cash_from_operations
+    statement: cash_flow
+    description: Operating Activities - Net Cash Flow
+
+  # Investing Activities
+  ivncf:
+    name: cash_from_investing
+    statement: cash_flow
+    description: Investing Activities - Net Cash Flow
+
+  capx:
+    name: capital_expenditures
+    statement: cash_flow
+    description: Capital Expenditures
+
+  sppe:
+    name: sale_of_ppe
+    statement: cash_flow
+    description: Sale of Property, Plant & Equipment
+
+  aqc:
+    name: acquisitions
+    statement: cash_flow
+    description: Acquisitions
+
+  # Financing Activities
+  fincf:
+    name: cash_from_financing
+    statement: cash_flow
+    description: Financing Activities - Net Cash Flow
+
+  dv:
+    name: dividends_paid
+    statement: cash_flow
+    description: Cash Dividends Paid
+
+# Additional Metadata Items
+metadata:
+  csho:
+    name: shares_outstanding
+    description: Common Shares Outstanding
+    units: shares
+
+  prcc_f:
+    name: fiscal_year_end_price
+    description: Stock Price - Fiscal Year Close
+    units: currency_per_share
+
+  mkvalt:
+    name: market_capitalization
+    description: Market Value Total
+    units: currency
+
+  emp:
+    name: employees
+    description: Number of Employees
+    units: count
+
+  fyr:
+    name: fiscal_year_end_month
+    description: Fiscal Year End Month
+    units: month
+
+  datadate:
+    name: period_date
+    description: Data Date (fiscal period end)
+    units: date
+
+  fyear:
+    name: fiscal_year
+    description: Fiscal Year
+    units: year
+
+  # Quarterly specific
+  fyearq:
+    name: fiscal_year
+    description: Fiscal Year (quarterly)
+    units: year
+
+  fqtr:
+    name: fiscal_quarter
+    description: Fiscal Quarter (1-4)
+    units: quarter
+
+# Quarterly Item Suffixes (q suffix)
+quarterly_suffixes:
+  # Income Statement
+  revtq: revenue
+  cogsq: cost_of_goods_sold
+  xsgaq: sg_and_a_expense
+  xrdq: research_and_development
+  dpq: depreciation_and_amortization
+  xintq: interest_expense
+  txtq: income_tax_expense
+  niq: net_income
+  oibdpq: operating_income_before_da
+  ebitq: ebit
+
+  # Balance Sheet
+  atq: total_assets
+  actq: total_current_assets
+  cheq: cash_and_equivalents
+  rectq: accounts_receivable
+  invtq: inventory
+  ppegtq: property_plant_equipment_gross
+  ppentq: property_plant_equipment_net
+  ltq: total_liabilities
+  lctq: total_current_liabilities
+  dlcq: current_portion_of_debt
+  dlttq: long_term_debt
+  seqq: total_stockholders_equity
+  ceqq: common_equity
+
+  # Cash Flow
+  oancfq: cash_from_operations
+  ivncfq: cash_from_investing
+  fincfq: cash_from_financing
+  capxq: capital_expenditures
+
+  # Additional
+  cshoq: shares_outstanding
+  prccq: quarter_end_price
+
+# Derived Items (calculated from other items)
+# These don't map directly from Compustat but are calculated
+derived_items:
+  # Income Statement
+  operating_expenses:
+    calculation: sg_and_a_expense + research_and_development
+    description: Total Operating Expenses
+
+  operating_income:
+    calculation: gross_profit - operating_expenses - depreciation_and_amortization
+    description: Operating Income
+
+  earnings_before_tax:
+    calculation: operating_income - interest_expense
+    description: Earnings Before Tax
+
+  # Balance Sheet
+  total_debt:
+    calculation: current_portion_of_debt + long_term_debt
+    description: Total Debt
+
+  net_working_capital:
+    calculation: total_current_assets - total_current_liabilities
+    description: Net Working Capital
+
+  net_debt:
+    calculation: total_debt - cash_and_equivalents
+    description: Net Debt
+
+  accumulated_depreciation:
+    calculation: property_plant_equipment_gross - property_plant_equipment_net
+    description: Accumulated Depreciation
+
+  # Cash Flow
+  free_cash_flow:
+    calculation: cash_from_operations - capital_expenditures
+    description: Free Cash Flow
+
+  net_change_in_cash:
+    calculation: cash_from_operations + cash_from_investing + cash_from_financing
+    description: Net Change in Cash
+
+# Industry-Specific Items
+# These may not be present for all companies
+industry_specific:
+  # Oil & Gas
+  dd1:
+    name: depletion_expense
+    statement: income_statement
+    description: DD&A - Depletion, Depreciation & Amortization
+    industries: [oil_and_gas]
+
+  # Financial institutions
+  ii:
+    name: interest_income
+    statement: income_statement
+    description: Interest Income
+    industries: [banking, financial_services]
+
+  ie:
+    name: interest_expense_financial
+    statement: income_statement
+    description: Interest Expense (Financial institutions)
+    industries: [banking, financial_services]
+
+# Special Adjustments
+# Items that require special handling
+special_handling:
+  tstkp:
+    adjustment: negate
+    reason: Treasury stock is typically shown as negative equity
+
+  dv:
+    adjustment: negate
+    reason: Dividends paid are cash outflows
+
+  capx:
+    adjustment: negate
+    reason: Capex is typically shown as negative in cash flow
+
+# Unmapped Items Strategy
+unmapped_handling:
+  # If a Compustat item is not in this mapping:
+  # 1. Flag in CP1 checkpoint for user review
+  # 2. Attempt to normalize the item name (lowercase, underscores)
+  # 3. Mark source as 'wrds_unmapped'
+  # 4. Include in notes.md with Compustat definition (if available)
+
+  # Common unmapped items to watch for:
+  watch_list:
+    - txdi   # Deferred Income Tax
+    - txditc # Deferred Tax Investment Credit
+    - mib    # Minority Interest (Balance Sheet)
+    - mibt   # Minority Interest (Income)
+    - ppenli # PP&E Land and Improvements
+    - ppenb  # PP&E Buildings
+    - ppenc  # PP&E Construction in Progress

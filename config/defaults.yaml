@@ -1,0 +1,213 @@
+# Default Configuration for Three-Statement Model Skill
+# Version 1.0.0
+
+# Data Extraction
+data:
+  default_source: wrds_compustat
+  historical_years: 5
+  period_type: annual  # annual or quarterly
+  include_quarterly: false
+
+# Projection Settings
+projection:
+  horizon_years: 5
+  include_terminal: true
+  terminal_growth_rate: 0.025  # 2.5% long-run GDP growth
+
+  # Financing plug
+  financing_plug: revolver  # revolver or cash
+  min_cash_balance: 50000000  # $50M minimum cash
+
+  # Projection method defaults
+  method_defaults:
+    revenue:
+      method: growth_rate
+      taper_years: 3  # Taper to terminal growth over 3 years
+    cogs:
+      method: pct_revenue
+      lookback_periods: 3
+    opex:
+      method: pct_revenue
+      lookback_periods: 3
+    working_capital:
+      method: days_outstanding
+      lookback_periods: 3
+    capex:
+      method: pct_revenue
+      lookback_periods: 3
+    depreciation:
+      method: schedule
+    interest:
+      method: schedule
+    tax:
+      method: effective_rate
+      lookback_periods: 3
+
+# WACC Calculation
+wacc:
+  method: industry_size_lookup  # industry_size_lookup or user_override
+  risk_free_rate: 0.045  # 4.5% (10-year Treasury)
+
+  # Factor premiums (Fama-French + Momentum)
+  factor_premiums:
+    market: 0.060    # Market risk premium (Mkt-RF)
+    smb: 0.020       # Size premium
+    hml: 0.030       # Value premium
+    wml: 0.040       # Momentum premium
+
+  # Fallback if industry lookup fails
+  fallback_beta: 1.0
+
+  # Cost of debt
+  debt_cost_method: implied  # implied or user_override
+
+# Terminal Value
+terminal_value:
+  method: gordon_growth  # gordon_growth, exit_multiple, or both
+  exit_multiple_source: industry_median
+  cross_check_threshold: 0.20  # Flag if methods differ by >20%
+
+# Valuation
+valuation:
+  fcf_method: unlevered  # unlevered or levered
+  discount_convention: midyear  # midyear or yearend
+
+  # EV to Equity Bridge
+  net_debt_includes:
+    - total_debt
+    - cash_and_equivalents
+    - short_term_investments
+
+# Integrity Checks
+integrity:
+  # Tolerance modes: absolute, relative, or max
+  bs_balance:
+    tolerance_absolute: 1000000  # $1M
+    tolerance_relative: 0.001     # 0.1% of assets
+    mode: max
+    severity: halt
+
+  cfs_reconcile:
+    tolerance_absolute: 1000000
+    tolerance_relative: 0.001
+    mode: max
+    severity: halt
+
+  cash_tie:
+    tolerance_absolute: 100000
+    tolerance_relative: 0.0005
+    mode: max
+    severity: halt
+
+  ni_to_re:
+    tolerance_absolute: 500000
+    tolerance_relative: 0.001
+    mode: max
+    severity: halt
+
+  depreciation:
+    tolerance_absolute: 500000
+    tolerance_relative: 0.05
+    mode: max
+    severity: halt
+
+  sbc_reconcile:
+    tolerance_absolute: 100000
+    tolerance_relative: 0.10
+    mode: max
+    severity: warn
+
+  dividends:
+    tolerance_absolute: 100000
+    tolerance_relative: 0.05
+    mode: max
+    severity: warn
+
+  interest:
+    tolerance_absolute: 200000
+    tolerance_relative: 0.15
+    mode: max
+    severity: warn
+
+# Sensitivity Analysis
+sensitivity:
+  wacc_range:
+    min_offset: -0.02  # -200 bps
+    max_offset: 0.02   # +200 bps
+    step: 0.005        # 50 bps steps
+
+  terminal_g_range:
+    min_offset: -0.01  # -100 bps
+    max_offset: 0.01   # +100 bps
+    step: 0.0025       # 25 bps steps
+
+  tornado_drivers:
+    - name: revenue_cagr
+      delta: 0.10  # ±10%
+    - name: ebitda_margin
+      delta: 0.10
+    - name: capex_pct_revenue
+      delta: 0.10
+    - name: wacc
+      delta: 0.10
+    - name: terminal_growth
+      delta: 0.10
+
+  scenarios:
+    base:
+      description: "Assumption sheet as-is"
+      adjustments: {}
+    bull:
+      description: "Optimistic case"
+      adjustments:
+        revenue_cagr: 0.02      # +200 bps
+        ebitda_margin: 0.01     # +100 bps
+    bear:
+      description: "Pessimistic case"
+      adjustments:
+        revenue_cagr: -0.02     # -200 bps
+        ebitda_margin: -0.01    # -100 bps
+
+# Checkpoints
+checkpoints:
+  cp1_mapping:
+    type: hard_stop
+    artifact: mapping_review.md
+
+  cp2_schedules:
+    type: soft_pause
+    artifact: schedules_diff.md
+    auto_proceed_seconds: 5
+
+  cp3_integrity:
+    type: soft_pause
+    artifact: integrity_summary.md
+    auto_proceed_seconds: 5
+    trigger_on: warn_only  # Only pause if warnings (not halts)
+
+  cp4_assumptions:
+    type: hard_stop
+    artifact: assumption_sheet.csv
+
+# Output Settings
+output:
+  write_csv: true
+  write_parquet: true
+  write_manifest: true
+  create_source_archive: true
+
+  # Report format
+  report_format: pdf  # pdf, html, or both
+  report_toc: true
+  report_number_sections: true
+
+# Logging
+logging:
+  level: INFO  # DEBUG, INFO, WARN, ERROR
+  write_to_file: true
+  log_file: model_run.log
+
+# Random Seeds (reproducibility)
+random_seeds:
+  python: 42
+  r: 123

@@ -1,0 +1,31 @@
+# Python Dependencies for Three-Statement Model Skill
+# Version: 1.0.0
+
+# Core Data Processing
+pandas>=2.1.0
+numpy>=1.24.0
+pyarrow>=14.0.0
+
+# Data Sources
+wrds>=3.1.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+
+# Configuration & I/O
+PyYAML>=6.0.0
+python-dotenv>=1.0.0
+
+# LLM Integration (for MD&A extraction)
+anthropic>=0.39.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Utilities
+python-dateutil>=2.8.0
+tqdm>=4.66.0
+
+# Note: R dependencies are managed separately via install.packages() or renv
+# See docs/r_dependencies.md for R package list
