@@ -93,8 +93,8 @@ Rscript -e "library(arrow); library(data.table); library(yaml); cat('✓ R packa
 echo -e "${GREEN}✓ All required R packages installed${NC}"
 echo ""
 
-# Step 4: Test WRDS connection
-echo -e "${YELLOW}Step 4: Testing WRDS connection...${NC}"
+# Step 4: Verify WRDS credentials are loadable
+echo -e "${YELLOW}Step 4: Verifying WRDS credentials...${NC}"
 
 python3 << 'EOF'
 import sys
@@ -102,23 +102,45 @@ import os
 sys.path.append('src/python')
 
 try:
-    from wrds_client import WRDSClient
-    print("Connecting to WRDS...")
-    client = WRDSClient()
-    print("✓ WRDS connection successful!")
-    client.close()
+    # Just test that credentials can be loaded (don't actually connect)
+    if os.path.exists('.env'):
+        with open('.env', 'r') as f:
+            lines = f.readlines()
+            has_username = any('WRDS_USERNAME=' in line for line in lines)
+            has_password = any('WRDS_PASSWORD=' in line for line in lines)
+
+            if has_username and has_password:
+                print("✓ WRDS credentials found in .env")
+            else:
+                print("✗ WRDS credentials incomplete in .env")
+                sys.exit(1)
+    elif 'WRDS_USERNAME' in os.environ and 'WRDS_PASSWORD' in os.environ:
+        print("✓ WRDS credentials found in environment")
+    else:
+        print("✗ WRDS credentials not found")
+        sys.exit(1)
+
+    # Check for .pgpass file
+    pgpass = os.path.expanduser('~/.pgpass')
+    if os.path.exists(pgpass):
+        print("✓ WRDS .pgpass file configured")
+    else:
+        print("⚠ .pgpass file not found (run ./setup_wrds_auth.sh)")
+
+    print("\n✓ WRDS credentials verified (connection will be tested during Stage 1)")
+
 except Exception as e:
-    print(f"✗ WRDS connection failed: {e}")
+    print(f"✗ Credential check failed: {e}")
     sys.exit(1)
 EOF
 
 if [ $? -ne 0 ]; then
-    echo -e "${RED}ERROR: WRDS connection failed${NC}"
-    echo "Please check your credentials and try again"
+    echo -e "${RED}ERROR: WRDS credentials not properly configured${NC}"
+    echo "Please run: ./setup_credentials.sh and ./setup_wrds_auth.sh"
     exit 1
 fi
 
-echo -e "${GREEN}✓ WRDS connection verified${NC}"
+echo -e "${GREEN}✓ WRDS credentials verified${NC}"
 echo ""
 
 # Step 5: Choose ticker
