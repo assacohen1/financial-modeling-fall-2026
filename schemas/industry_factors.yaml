@@ -1,0 +1,565 @@
+# Industry Factor Loadings for WACC Calculation
+# Fama-French Four-Factor Model (Mkt, SMB, HML, WML)
+# Based on historical industry returns and empirical research
+# Version: 1.0.0
+
+# Factor Premiums (Historical Averages)
+factor_premiums:
+  market: 0.060        # Market risk premium (Mkt-RF)
+  smb: 0.020           # Size premium (Small Minus Big)
+  hml: 0.030           # Value premium (High Minus Low)
+  wml: 0.040           # Momentum premium (Winners Minus Losers)
+
+# Risk-Free Rate (10-Year Treasury)
+risk_free_rate: 0.045  # 4.5% default
+
+# Size Categories (by Market Cap)
+size_categories:
+  micro:
+    min: 0
+    max: 300_000_000      # <$300M
+  small:
+    min: 300_000_000
+    max: 2_000_000_000    # $300M - $2B
+  mid:
+    min: 2_000_000_000
+    max: 10_000_000_000   # $2B - $10B
+  large:
+    min: 10_000_000_000
+    max: .inf             # >$10B
+
+# ============================================
+# Industry Factor Loadings by SIC Code
+# ============================================
+
+industries:
+  # ----------------------------------------
+  # Energy & Mining (SIC 1000-1499)
+  # ----------------------------------------
+  - name: "Oil & Gas E&P"
+    sic_min: 1310
+    sic_max: 1389
+    description: "Crude Petroleum & Natural Gas"
+
+    factors:
+      micro:
+        beta_mkt: 1.45
+        beta_smb: 1.20
+        beta_hml: 0.70
+        beta_wml: 0.20
+
+      small:
+        beta_mkt: 1.35
+        beta_smb: 0.85
+        beta_hml: 0.60
+        beta_wml: 0.15
+
+      mid:
+        beta_mkt: 1.25
+        beta_smb: 0.35
+        beta_hml: 0.50
+        beta_wml: 0.10
+
+      large:
+        beta_mkt: 1.15
+        beta_smb: -0.20
+        beta_hml: 0.45
+        beta_wml: 0.10
+
+  - name: "Mining (Non-Energy)"
+    sic_min: 1000
+    sic_max: 1099
+    description: "Metal & Non-Metal Mining"
+
+    factors:
+      micro:
+        beta_mkt: 1.50
+        beta_smb: 1.30
+        beta_hml: 0.75
+        beta_wml: 0.25
+
+      small:
+        beta_mkt: 1.40
+        beta_smb: 0.90
+        beta_hml: 0.65
+        beta_wml: 0.20
+
+      mid:
+        beta_mkt: 1.30
+        beta_smb: 0.40
+        beta_hml: 0.55
+        beta_wml: 0.15
+
+      large:
+        beta_mkt: 1.20
+        beta_smb: -0.15
+        beta_hml: 0.50
+        beta_wml: 0.10
+
+  # ----------------------------------------
+  # Technology (SIC 3570-3579, 7370-7379)
+  # ----------------------------------------
+  - name: "Technology Hardware"
+    sic_min: 3570
+    sic_max: 3579
+    description: "Computer & Office Equipment"
+
+    factors:
+      micro:
+        beta_mkt: 1.40
+        beta_smb: 1.10
+        beta_hml: -0.30
+        beta_wml: 0.35
+
+      small:
+        beta_mkt: 1.30
+        beta_smb: 0.75
+        beta_hml: -0.20
+        beta_wml: 0.30
+
+      mid:
+        beta_mkt: 1.20
+        beta_smb: 0.30
+        beta_hml: -0.10
+        beta_wml: 0.25
+
+      large:
+        beta_mkt: 1.10
+        beta_smb: -0.25
+        beta_hml: -0.15
+        beta_wml: 0.20
+
+  - name: "Software & IT Services"
+    sic_min: 7370
+    sic_max: 7379
+    description: "Computer Programming & Software"
+
+    factors:
+      micro:
+        beta_mkt: 1.35
+        beta_smb: 1.05
+        beta_hml: -0.40
+        beta_wml: 0.40
+
+      small:
+        beta_mkt: 1.25
+        beta_smb: 0.70
+        beta_hml: -0.30
+        beta_wml: 0.35
+
+      mid:
+        beta_mkt: 1.15
+        beta_smb: 0.25
+        beta_hml: -0.20
+        beta_wml: 0.30
+
+      large:
+        beta_mkt: 1.05
+        beta_smb: -0.30
+        beta_hml: -0.25
+        beta_wml: 0.25
+
+  # ----------------------------------------
+  # Consumer (SIC 2000-2099, 5000-5999)
+  # ----------------------------------------
+  - name: "Consumer Staples"
+    sic_min: 2000
+    sic_max: 2099
+    description: "Food & Beverages"
+
+    factors:
+      micro:
+        beta_mkt: 0.85
+        beta_smb: 0.95
+        beta_hml: 0.40
+        beta_wml: 0.05
+
+      small:
+        beta_mkt: 0.80
+        beta_smb: 0.65
+        beta_hml: 0.35
+        beta_wml: 0.05
+
+      mid:
+        beta_mkt: 0.75
+        beta_smb: 0.25
+        beta_hml: 0.30
+        beta_wml: 0.00
+
+      large:
+        beta_mkt: 0.70
+        beta_smb: -0.20
+        beta_hml: 0.25
+        beta_wml: 0.00
+
+  - name: "Retail"
+    sic_min: 5200
+    sic_max: 5999
+    description: "Retail Trade"
+
+    factors:
+      micro:
+        beta_mkt: 1.20
+        beta_smb: 1.15
+        beta_hml: 0.50
+        beta_wml: 0.15
+
+      small:
+        beta_mkt: 1.10
+        beta_smb: 0.80
+        beta_hml: 0.40
+        beta_wml: 0.10
+
+      mid:
+        beta_mkt: 1.00
+        beta_smb: 0.35
+        beta_hml: 0.30
+        beta_wml: 0.10
+
+      large:
+        beta_mkt: 0.95
+        beta_smb: -0.15
+        beta_hml: 0.25
+        beta_wml: 0.05
+
+  # ----------------------------------------
+  # Healthcare (SIC 2830-2836, 8000-8099)
+  # ----------------------------------------
+  - name: "Pharmaceuticals"
+    sic_min: 2830
+    sic_max: 2836
+    description: "Pharmaceutical Preparations"
+
+    factors:
+      micro:
+        beta_mkt: 1.15
+        beta_smb: 1.00
+        beta_hml: -0.20
+        beta_wml: 0.25
+
+      small:
+        beta_mkt: 1.05
+        beta_smb: 0.70
+        beta_hml: -0.10
+        beta_wml: 0.20
+
+      mid:
+        beta_mkt: 0.95
+        beta_smb: 0.30
+        beta_hml: 0.00
+        beta_wml: 0.15
+
+      large:
+        beta_mkt: 0.85
+        beta_smb: -0.20
+        beta_hml: 0.05
+        beta_wml: 0.10
+
+  # ----------------------------------------
+  # Financials (SIC 6000-6999)
+  # ----------------------------------------
+  - name: "Banks"
+    sic_min: 6020
+    sic_max: 6099
+    description: "Commercial Banks"
+
+    factors:
+      micro:
+        beta_mkt: 1.30
+        beta_smb: 1.05
+        beta_hml: 0.65
+        beta_wml: 0.05
+
+      small:
+        beta_mkt: 1.20
+        beta_smb: 0.75
+        beta_hml: 0.55
+        beta_wml: 0.05
+
+      mid:
+        beta_mkt: 1.10
+        beta_smb: 0.35
+        beta_hml: 0.45
+        beta_wml: 0.00
+
+      large:
+        beta_mkt: 1.05
+        beta_smb: -0.15
+        beta_hml: 0.40
+        beta_wml: 0.00
+
+  - name: "Insurance"
+    sic_min: 6300
+    sic_max: 6399
+    description: "Insurance Carriers"
+
+    factors:
+      micro:
+        beta_mkt: 1.10
+        beta_smb: 0.95
+        beta_hml: 0.55
+        beta_wml: 0.05
+
+      small:
+        beta_mkt: 1.00
+        beta_smb: 0.65
+        beta_hml: 0.45
+        beta_wml: 0.05
+
+      mid:
+        beta_mkt: 0.95
+        beta_smb: 0.30
+        beta_hml: 0.40
+        beta_wml: 0.00
+
+      large:
+        beta_mkt: 0.90
+        beta_smb: -0.15
+        beta_hml: 0.35
+        beta_wml: 0.00
+
+  # ----------------------------------------
+  # Industrials (SIC 3000-3999)
+  # ----------------------------------------
+  - name: "Manufacturing"
+    sic_min: 3000
+    sic_max: 3999
+    description: "Manufacturing (General)"
+
+    factors:
+      micro:
+        beta_mkt: 1.25
+        beta_smb: 1.10
+        beta_hml: 0.60
+        beta_wml: 0.10
+
+      small:
+        beta_mkt: 1.15
+        beta_smb: 0.75
+        beta_hml: 0.50
+        beta_wml: 0.10
+
+      mid:
+        beta_mkt: 1.05
+        beta_smb: 0.35
+        beta_hml: 0.40
+        beta_wml: 0.05
+
+      large:
+        beta_mkt: 1.00
+        beta_smb: -0.15
+        beta_hml: 0.35
+        beta_wml: 0.05
+
+  # ----------------------------------------
+  # Utilities (SIC 4900-4999)
+  # ----------------------------------------
+  - name: "Utilities"
+    sic_min: 4900
+    sic_max: 4999
+    description: "Electric, Gas & Water Utilities"
+
+    factors:
+      micro:
+        beta_mkt: 0.65
+        beta_smb: 0.85
+        beta_hml: 0.45
+        beta_wml: -0.05
+
+      small:
+        beta_mkt: 0.60
+        beta_smb: 0.60
+        beta_hml: 0.40
+        beta_wml: -0.05
+
+      mid:
+        beta_mkt: 0.55
+        beta_smb: 0.25
+        beta_hml: 0.35
+        beta_wml: -0.05
+
+      large:
+        beta_mkt: 0.50
+        beta_smb: -0.15
+        beta_hml: 0.30
+        beta_wml: -0.05
+
+  # ----------------------------------------
+  # Real Estate (SIC 6500-6599)
+  # ----------------------------------------
+  - name: "Real Estate"
+    sic_min: 6500
+    sic_max: 6599
+    description: "Real Estate Investment & Development"
+
+    factors:
+      micro:
+        beta_mkt: 1.15
+        beta_smb: 1.00
+        beta_hml: 0.70
+        beta_wml: 0.05
+
+      small:
+        beta_mkt: 1.05
+        beta_smb: 0.70
+        beta_hml: 0.60
+        beta_wml: 0.05
+
+      mid:
+        beta_mkt: 0.95
+        beta_smb: 0.30
+        beta_hml: 0.50
+        beta_wml: 0.00
+
+      large:
+        beta_mkt: 0.90
+        beta_smb: -0.15
+        beta_hml: 0.45
+        beta_wml: 0.00
+
+  # ----------------------------------------
+  # Telecommunications (SIC 4800-4899)
+  # ----------------------------------------
+  - name: "Telecommunications"
+    sic_min: 4800
+    sic_max: 4899
+    description: "Communications Services"
+
+    factors:
+      micro:
+        beta_mkt: 1.10
+        beta_smb: 0.95
+        beta_hml: 0.35
+        beta_wml: 0.10
+
+      small:
+        beta_mkt: 1.00
+        beta_smb: 0.65
+        beta_hml: 0.30
+        beta_wml: 0.10
+
+      mid:
+        beta_mkt: 0.95
+        beta_smb: 0.30
+        beta_hml: 0.25
+        beta_wml: 0.05
+
+      large:
+        beta_mkt: 0.90
+        beta_smb: -0.15
+        beta_hml: 0.20
+        beta_wml: 0.05
+
+# ============================================
+# Fallback/Default Factors
+# ============================================
+default_factors:
+  description: "Used when SIC code not found in table"
+
+  micro:
+    beta_mkt: 1.20
+    beta_smb: 1.00
+    beta_hml: 0.40
+    beta_wml: 0.15
+
+  small:
+    beta_mkt: 1.10
+    beta_smb: 0.70
+    beta_hml: 0.35
+    beta_wml: 0.10
+
+  mid:
+    beta_mkt: 1.00
+    beta_smb: 0.30
+    beta_hml: 0.30
+    beta_wml: 0.10
+
+  large:
+    beta_mkt: 0.95
+    beta_smb: -0.15
+    beta_hml: 0.25
+    beta_wml: 0.05
+
+# ============================================
+# Exit Multiples by Industry
+# ============================================
+exit_multiples:
+  # For terminal value calculation
+  oil_and_gas:
+    ev_ebitda: 6.5
+    ev_sales: 1.8
+
+  mining:
+    ev_ebitda: 7.0
+    ev_sales: 2.0
+
+  technology:
+    ev_ebitda: 14.0
+    ev_sales: 3.5
+
+  software:
+    ev_ebitda: 16.0
+    ev_sales: 5.0
+
+  consumer_staples:
+    ev_ebitda: 11.0
+    ev_sales: 1.2
+
+  retail:
+    ev_ebitda: 9.0
+    ev_sales: 0.8
+
+  pharmaceuticals:
+    ev_ebitda: 13.0
+    ev_sales: 3.0
+
+  banks:
+    price_book: 1.2
+    price_earnings: 12.0
+
+  insurance:
+    price_book: 1.1
+    price_earnings: 13.0
+
+  manufacturing:
+    ev_ebitda: 9.5
+    ev_sales: 1.5
+
+  utilities:
+    ev_ebitda: 10.0
+    ev_sales: 2.2
+
+  real_estate:
+    price_ffo: 15.0
+    cap_rate: 0.06
+
+  telecommunications:
+    ev_ebitda: 8.5
+    ev_sales: 2.0
+
+  default:
+    ev_ebitda: 10.0
+    ev_sales: 1.5
+
+# ============================================
+# Notes
+# ============================================
+notes: |
+  Factor Loadings Sources:
+  - Based on Fama-French research and Ken French Data Library
+  - Adjusted for industry-specific characteristics
+  - Size premiums derived from historical small-cap vs large-cap returns
+  - Value premiums from high B/M vs low B/M portfolios
+  - Momentum from past 12-month return patterns
+
+  Usage:
+  1. Match company SIC code to industry
+  2. Determine size category by market cap
+  3. Look up four-factor loadings
+  4. Calculate cost of equity:
+     r_e = r_f + β_mkt*(Mkt-RF) + β_smb*SMB + β_hml*HML + β_wml*WML
+
+  Updates:
+  - Review factor premiums annually
+  - Update loadings based on rolling 5-year regressions
+  - Adjust for structural industry changes

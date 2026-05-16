@@ -1,0 +1,572 @@
+# Projection Methods Configuration
+# Defines all available projection methods and their rules
+# Version: 1.0.0
+
+methods:
+  # ============================================
+  # Method 1: Percentage of Revenue
+  # ============================================
+  pct_revenue:
+    name: "Percentage of Revenue"
+    description: "Project as percentage of revenue using historical average"
+    category: "ratio"
+
+    parameters:
+      - name: lookback_periods
+        type: integer
+        default: 3
+        description: "Number of historical periods to average"
+
+      - name: target_ratio
+        type: float
+        required: false
+        description: "Optional fixed ratio override"
+
+    applicable_to:
+      - cost_of_goods_sold
+      - sg_and_a_expense
+      - research_and_development
+      - operating_expenses
+      - depreciation_and_amortization
+      - capital_expenditures
+      - working_capital_items
+
+    warnings:
+      high_variance:
+        condition: "std(historical_ratios) > 0.05"
+        message: "High variance in historical ratios - consider different method"
+        severity: "medium"
+
+      trending:
+        condition: "abs(slope(historical_ratios)) > 0.01"
+        message: "Ratio shows trend - consider mean reversion or regression"
+        severity: "low"
+
+  # ============================================
+  # Method 2: Growth Rate
+  # ============================================
+  growth_rate:
+    name: "Growth Rate"
+    description: "Apply growth rate to last historical value"
+    category: "growth"
+
+    parameters:
+      - name: growth_rate
+        type: float
+        required: false
+        description: "Annual growth rate (decimal)"
+
+      - name: calculation_method
+        type: string
+        default: "cagr"
+        options: ["cagr", "average", "most_recent"]
+        description: "How to calculate historical growth"
+
+      - name: lookback_periods
+        type: integer
+        default: 3
+        description: "Periods for growth calculation"
+
+      - name: taper_to_terminal
+        type: boolean
+        default: true
+        description: "Taper to terminal growth rate"
+
+      - name: taper_years
+        type: integer
+        default: 3
+        description: "Years over which to taper"
+
+    applicable_to:
+      - revenue
+      - operating_income
+      - net_income
+      - total_assets
+      - equity
+
+    warnings:
+      high_growth:
+        condition: "growth_rate > 0.15"
+        message: "Growth rate >15% - verify sustainability"
+        severity: "high"
+
+      negative_growth:
+        condition: "growth_rate < -0.05"
+        message: "Negative growth - verify business model"
+        severity: "high"
+
+  # ============================================
+  # Method 3: Days Outstanding
+  # ============================================
+  days_outstanding:
+    name: "Days Outstanding"
+    description: "Project using days outstanding metric (DSO, DIO, DPO)"
+    category: "working_capital"
+
+    parameters:
+      - name: days
+        type: float
+        required: false
+        description: "Target days outstanding"
+
+      - name: lookback_periods
+        type: integer
+        default: 3
+        description: "Periods to average historical days"
+
+      - name: driver
+        type: string
+        required: true
+        description: "Revenue or COGS driver"
+
+    applicable_to:
+      - accounts_receivable
+      - inventory
+      - accounts_payable
+
+    warnings:
+      days_changed:
+        condition: "abs(projected_days - historical_avg) > 10"
+        message: "Days outstanding changed significantly from historical"
+        severity: "medium"
+
+  # ============================================
+  # Method 4: Held Flat
+  # ============================================
+  held_flat:
+    name: "Held Flat"
+    description: "Hold at last historical value"
+    category: "static"
+
+    parameters:
+      - name: base_period
+        type: string
+        default: "last"
+        options: ["last", "average"]
+        description: "Which value to hold flat"
+
+    applicable_to:
+      - other_assets
+      - other_liabilities
+      - preferred_stock
+      - goodwill
+
+    warnings:
+      unrealistic:
+        condition: "always"
+        message: "Holding flat may be unrealistic for multi-year projection"
+        severity: "low"
+
+  # ============================================
+  # Method 5: Regression (Linear)
+  # ============================================
+  regression:
+    name: "Linear Regression"
+    description: "Project using linear regression on historical data"
+    category: "statistical"
+
+    parameters:
+      - name: min_observations
+        type: integer
+        default: 4
+        description: "Minimum historical periods required"
+
+      - name: confidence_level
+        type: float
+        default: 0.95
+        description: "Confidence level for projection"
+
+    applicable_to:
+      - any
+
+    warnings:
+      poor_fit:
+        condition: "r_squared < 0.7"
+        message: "Poor regression fit (R² < 0.7) - consider alternative method"
+        severity: "high"
+
+      extrapolation:
+        condition: "projection_year > historical_range + 2"
+        message: "Extrapolating beyond reasonable range"
+        severity: "medium"
+
+  # ============================================
+  # Method 6: Schedule-Driven
+  # ============================================
+  schedule:
+    name: "Schedule-Driven"
+    description: "Calculated from supporting schedule"
+    category: "derived"
+
+    parameters:
+      - name: schedule_name
+        type: string
+        required: true
+        description: "Name of driving schedule"
+
+      - name: calculation
+        type: string
+        required: true
+        description: "Calculation formula"
+
+    applicable_to:
+      - depreciation_and_amortization
+      - interest_expense
+      - tax_expense
+      - retained_earnings
+
+    warnings: {}
+
+  # ============================================
+  # Method 7: Manual Override
+  # ============================================
+  manual:
+    name: "Manual Input"
+    description: "User-provided values for each period"
+    category: "override"
+
+    parameters:
+      - name: values
+        type: array
+        required: true
+        description: "Value for each projection period"
+
+    applicable_to:
+      - any
+
+    warnings:
+      no_validation:
+        condition: "always"
+        message: "Manual inputs not validated - ensure reasonableness"
+        severity: "low"
+
+  # ============================================
+  # Method 8: Mean Reversion
+  # ============================================
+  mean_reversion:
+    name: "Mean Reversion"
+    description: "Converge to target ratio over time"
+    category: "ratio"
+
+    parameters:
+      - name: target_ratio
+        type: float
+        required: true
+        description: "Target ratio to converge to"
+
+      - name: reversion_years
+        type: integer
+        default: 3
+        description: "Years to reach target"
+
+      - name: base_ratio
+        type: float
+        required: false
+        description: "Starting ratio (defaults to last historical)"
+
+    applicable_to:
+      - margins
+      - efficiency_ratios
+      - leverage_ratios
+
+    warnings:
+      large_change:
+        condition: "abs(target_ratio - base_ratio) > 0.10"
+        message: "Large mean reversion (>10pp) - justify in notes"
+        severity: "medium"
+
+  # ============================================
+  # Method 9: Cyclical Average
+  # ============================================
+  cyclical_average:
+    name: "Cyclical Average"
+    description: "Project at business cycle average"
+    category: "statistical"
+
+    parameters:
+      - name: cycle_length
+        type: integer
+        required: true
+        description: "Length of business cycle in years"
+
+      - name: metric
+        type: string
+        default: "ratio"
+        options: ["ratio", "absolute", "growth"]
+        description: "What to average"
+
+    applicable_to:
+      - revenue
+      - margins
+      - capital_expenditures
+
+    warnings:
+      insufficient_data:
+        condition: "historical_periods < cycle_length"
+        message: "Insufficient data for full cycle - use with caution"
+        severity: "high"
+
+  # ============================================
+  # Method 10: ARIMA Time Series
+  # ============================================
+  arima:
+    name: "ARIMA Forecast"
+    description: "Auto-ARIMA time series forecast"
+    category: "statistical"
+
+    parameters:
+      - name: seasonal
+        type: boolean
+        default: false
+        description: "Include seasonal component"
+
+      - name: confidence_interval
+        type: float
+        default: 0.80
+        description: "Confidence interval for forecast"
+
+      - name: min_observations
+        type: integer
+        default: 8
+        description: "Minimum data points required"
+
+    applicable_to:
+      - revenue
+      - operating_metrics
+
+    warnings:
+      insufficient_data:
+        condition: "historical_periods < min_observations"
+        message: "Insufficient data for ARIMA (need 8+ periods)"
+        severity: "high"
+
+      high_volatility:
+        condition: "cv(historical_values) > 0.30"
+        message: "High volatility may reduce forecast accuracy"
+        severity: "medium"
+
+  # ============================================
+  # Method 11: ETS (Exponential Smoothing)
+  # ============================================
+  ets:
+    name: "Exponential Smoothing"
+    description: "ETS exponential smoothing forecast"
+    category: "statistical"
+
+    parameters:
+      - name: model
+        type: string
+        default: "auto"
+        options: ["auto", "ANN", "AAN", "AAA"]
+        description: "ETS model type"
+
+      - name: damped
+        type: boolean
+        default: false
+        description: "Use damped trend"
+
+    applicable_to:
+      - revenue
+      - operating_metrics
+
+    warnings:
+      short_history:
+        condition: "historical_periods < 5"
+        message: "Short history may affect forecast quality"
+        severity: "medium"
+
+  # ============================================
+  # Method 12: Paired Projection
+  # ============================================
+  paired:
+    name: "Paired Projection"
+    description: "Project two items jointly with constraint"
+    category: "derived"
+
+    parameters:
+      - name: paired_item
+        type: string
+        required: true
+        description: "Item to project jointly"
+
+      - name: constraint
+        type: string
+        required: true
+        description: "Relationship constraint (e.g., 'sum_equals_total')"
+
+      - name: allocation_method
+        type: string
+        default: "historical_ratio"
+        options: ["historical_ratio", "equal", "manual"]
+
+    applicable_to:
+      - segment_items
+      - asset_liabilities_pairs
+
+    warnings:
+      constraint_violated:
+        condition: "constraint_check_failed"
+        message: "Paired constraint violated - adjust parameters"
+        severity: "high"
+
+  # ============================================
+  # Method 13: Segment Buildup
+  # ============================================
+  segment_buildup:
+    name: "Segment Buildup"
+    description: "Project by segment and aggregate"
+    category: "detailed"
+
+    parameters:
+      - name: segments
+        type: array
+        required: true
+        description: "List of segments with methods"
+
+      - name: aggregation
+        type: string
+        default: "sum"
+        options: ["sum", "weighted_average"]
+
+    applicable_to:
+      - revenue
+      - operating_income
+      - assets
+
+    warnings:
+      missing_segments:
+        condition: "segment_coverage < 0.95"
+        message: "Segments don't cover >95% of total"
+        severity: "high"
+
+# ============================================
+# Automatic Method Selection Rules
+# ============================================
+auto_selection_rules:
+  revenue:
+    primary: growth_rate
+    alternative: arima
+    fallback: regression
+
+  cost_of_goods_sold:
+    primary: pct_revenue
+    alternative: regression
+
+  sg_and_a_expense:
+    primary: pct_revenue
+    alternative: mean_reversion
+
+  depreciation_and_amortization:
+    primary: schedule
+    alternative: pct_revenue
+
+  interest_expense:
+    primary: schedule
+    alternative: held_flat
+
+  tax_expense:
+    primary: schedule
+    alternative: pct_revenue
+
+  accounts_receivable:
+    primary: days_outstanding
+    alternative: pct_revenue
+
+  inventory:
+    primary: days_outstanding
+    alternative: pct_revenue
+
+  accounts_payable:
+    primary: days_outstanding
+    alternative: pct_revenue
+
+  capital_expenditures:
+    primary: pct_revenue
+    alternative: mean_reversion
+
+  property_plant_equipment:
+    primary: schedule
+    alternative: growth_rate
+
+  debt:
+    primary: schedule
+    alternative: held_flat
+
+  equity:
+    primary: schedule
+    alternative: growth_rate
+
+# ============================================
+# Flag Generation Rules
+# ============================================
+flags:
+  high_variance_ratio:
+    condition: "cv(ratio) > 0.15"
+    message: "High variance in {item}/revenue ratio - consider segment analysis or different method"
+    suggested_method: "mean_reversion or segment_buildup"
+
+  trending_ratio:
+    condition: "abs(cagr(ratio)) > 0.05"
+    message: "{item}/revenue ratio trending {direction} - consider mean reversion to sustainable level"
+    suggested_method: "mean_reversion"
+
+  outlier_year:
+    condition: "any(z_score(values) > 2.5)"
+    message: "Outlier detected in {year} - verify if one-time item"
+    suggested_method: "Adjust historical or use manual"
+
+  correlated_items:
+    condition: "correlation(item1, item2) > 0.90"
+    message: "{item1} and {item2} highly correlated - consider paired projection"
+    suggested_method: "paired"
+
+  insufficient_history:
+    condition: "n_periods < 3"
+    message: "Only {n_periods} periods available - statistical methods not recommended"
+    suggested_method: "held_flat or manual"
+
+  negative_values:
+    condition: "any(values < 0)"
+    message: "{item} has negative historical values - verify data quality"
+    suggested_method: "manual review required"
+
+# ============================================
+# Sanity Checks
+# ============================================
+sanity_checks:
+  revenue_growth:
+    min: -0.30
+    max: 0.50
+    warning: "Revenue growth outside [-30%, +50%] range"
+
+  margin_bounds:
+    gross_margin:
+      min: 0.0
+      max: 0.95
+    operating_margin:
+      min: -0.50
+      max: 0.60
+    net_margin:
+      min: -0.50
+      max: 0.50
+
+  working_capital:
+    dso:
+      min: 0
+      max: 365
+    dio:
+      min: 0
+      max: 365
+    dpo:
+      min: 0
+      max: 365
+
+  capex_sales:
+    min: 0.0
+    max: 0.50
+    warning: "Capex/Sales >50% unusually high"
+
+  debt_equity:
+    min: 0.0
+    max: 5.0
+    warning: "Debt/Equity >5x very high leverage"

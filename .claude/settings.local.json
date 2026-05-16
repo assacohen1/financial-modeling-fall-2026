@@ -3,7 +3,8 @@
     "allow": [
       "Bash(wc:*)",
       "Bash(chmod:*)",
-      "Bash(./test_implementation.sh:*)"
+      "Bash(./test_implementation.sh:*)",
+      "Bash(./git_helper.sh:*)"
     ]
   }
 }
