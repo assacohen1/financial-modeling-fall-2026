@@ -162,7 +162,7 @@ case $ticker_choice in
     *) TICKER=$ticker_choice ;;
 esac
 
-TICKER=${TICKER^^}  # Convert to uppercase
+TICKER=$(echo "$TICKER" | tr '[:lower:]' '[:upper:]')  # Convert to uppercase
 echo -e "${GREEN}Testing with ticker: $TICKER${NC}"
 echo ""
 
