@@ -1,0 +1,126 @@
+# SM Energy Test Case Configuration
+# Optional overrides for testing
+
+company:
+  ticker: SM
+  name: "SM Energy Company"
+  sic_code: 1311
+  fiscal_year_end: "12-31"
+
+data:
+  # Use 5 years of historical data
+  start_year: 2019
+  end_year: 2024
+
+projection:
+  # Standard 5-year projection
+  horizon_years: 5
+  terminal_growth_rate: 0.025
+
+  # Specific method overrides for testing
+  method_overrides:
+    revenue:
+      method: growth_rate
+      params:
+        calculation_method: cagr
+        taper_to_terminal: true
+        taper_years: 3
+
+    capital_expenditures:
+      method: pct_revenue
+      params:
+        # O&G E&P typically high capex
+        target_ratio: 0.40  # 40% of revenue
+
+wacc:
+  # Can override if testing specific WACC scenarios
+  # Leave commented to use industry lookup
+  # risk_free_rate: 0.045
+  # factor_premiums:
+  #   market: 0.060
+
+valuation:
+  # Market data for reality check
+  current_price: 45.50  # Update with actual price
+  shares_outstanding: 114_000_000  # ~114M shares
+
+  # Terminal value assumptions
+  terminal_growth: 0.025  # 2.5% long-term
+  exit_multiple: 6.5  # EV/EBITDA for O&G E&P
+
+sensitivity:
+  # WACC range for heatmap
+  wacc_range:
+    min: 0.06
+    max: 0.14
+    step: 0.01
+
+  # Terminal growth range
+  growth_range:
+    min: 0.015
+    max: 0.035
+    step: 0.005
+
+  # Scenario definitions
+  scenarios:
+    bear:
+      description: "Low oil price scenario"
+      revenue_cagr_adj: -0.03  # -3pp
+      ebitda_margin_adj: -0.02  # -2pp
+
+    base:
+      description: "Mid-cycle assumptions"
+      revenue_cagr_adj: 0.00
+      ebitda_margin_adj: 0.00
+
+    bull:
+      description: "High oil price scenario"
+      revenue_cagr_adj: 0.03  # +3pp
+      ebitda_margin_adj: 0.02  # +2pp
+
+testing:
+  # Tolerance for regression tests
+  tolerances:
+    financial_statement_pct: 0.001  # 0.1%
+    financial_statement_abs: 1_000_000  # $1M
+    ratio_abs: 0.005  # 0.5 percentage points
+    wacc_abs: 0.001  # 0.1 percentage points
+    equity_value_pct: 0.01  # 1%
+    equity_value_abs: 0.50  # $0.50 per share
+
+  # Expected characteristics for validation
+  expected_ranges:
+    revenue_cagr: [-0.20, 0.30]  # Volatile O&G
+    ebitda_margin: [0.20, 0.60]  # 20-60%
+    capex_revenue: [0.25, 0.60]  # 25-60%
+    dso: [20, 60]  # Days
+    wacc: [0.06, 0.15]  # 6-15%
+    market_beta: [1.00, 1.50]  # Cyclical
+
+# Checkpoint behavior for automated testing
+checkpoints:
+  # Auto-approve CP1 (mapping) if no critical unmapped items
+  cp1_auto_approve: true
+  cp1_critical_threshold: 5  # Max unmapped items
+
+  # Auto-proceed CP2 (schedules) after 0 seconds (no pause)
+  cp2_auto_proceed_seconds: 0
+
+  # Auto-proceed CP3 (integrity) if no HALT failures
+  cp3_auto_proceed: true
+
+  # Auto-approve CP4 (assumptions) if <10 flagged items
+  cp4_auto_approve: true
+  cp4_flag_threshold: 10
+
+# Output preferences
+output:
+  generate_html: false  # PDF only for tests
+  generate_csv: true  # Always generate CSVs
+  verbose: true
+
+# Reproducibility
+reproducibility:
+  random_seed_python: 42
+  random_seed_r: 123
+  timestamp_override: "2024-01-01T00:00:00Z"  # Fixed for tests
