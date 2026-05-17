@@ -73,7 +73,42 @@ This skill constructs complete three-statement financial models from financial d
    nano .env  # Fill in your credentials
    ```
 
-### Installation
+### Global Installation (Recommended)
+
+Install the skill as a global command accessible from any directory:
+
+```bash
+# Navigate to project directory
+cd make_financial_models
+
+# Install all dependencies
+pip install -r requirements.txt
+
+# Install R dependencies
+Rscript -e "install.packages(c('arrow', 'data.table', 'forecast', 'ggplot2', 'yaml', 'jsonlite'))"
+
+# Install Quarto + TinyTeX
+quarto install tinytex
+
+# Install as global command (editable mode)
+pip install -e .
+
+# Verify global installation
+which financial-model
+financial-model --help
+```
+
+**Benefits:**
+- Run from any directory without navigating to project folder
+- Works like standard CLI tools (git, docker, etc.)
+- Automatic path resolution to project files
+- Perfect for educational use and batch processing
+
+See [INSTALL.md](INSTALL.md) for detailed installation instructions and troubleshooting.
+
+### Alternative: Direct Execution
+
+If you prefer not to install globally:
 
 ```bash
 # Clone or extract project
@@ -88,24 +123,43 @@ Rscript -e "install.packages(c('arrow', 'data.table', 'forecast', 'ggplot2', 'ya
 # Install Quarto + TinyTeX
 quarto install tinytex
 
-# Verify installation
+# Run directly (must be in project directory)
 python orchestrator.py --help
 ```
 
 ### Basic Usage
 
+**With Global Installation** (from any directory):
+
 ```bash
-# Run model for a ticker (e.g., SM Energy)
+# Run from anywhere
+cd ~/Desktop
+financial-model SM
+
+# With custom config
+financial-model SM --config /path/to/config.yaml
+
+# Auto-approve checkpoints
+financial-model SM --checkpoint-approve-all
+```
+
+**Direct Execution** (from project directory):
+
+```bash
+cd make_financial_models
 python orchestrator.py SM
 
 # With custom config
-python orchestrator.py SM --config my_config.yaml
+financial-model SM --config my_config.yaml
+# Or: python orchestrator.py SM --config my_config.yaml
 
 # Auto-approve all checkpoints (for testing)
-python orchestrator.py SM --checkpoint-approve-all
+financial-model SM --checkpoint-approve-all
+# Or: python orchestrator.py SM --checkpoint-approve-all
 
 # Specify output directory
-python orchestrator.py SM --output-dir ./models/sm_energy
+financial-model SM --output-dir ./models/sm_energy
+# Or: python orchestrator.py SM --output-dir ./models/sm_energy
 ```
 
 ## 📚 Documentation Navigation
@@ -113,6 +167,7 @@ python orchestrator.py SM --output-dir ./models/sm_energy
 | Document | Purpose | Audience |
 |----------|---------|----------|
 | **[README.md](README.md)** (this file) | Project overview, quick start, installation | All users |
+| **[INSTALL.md](INSTALL.md)** | Global installation guide & troubleshooting | All users |
 | **[SKILL.md](SKILL.md)** | Comprehensive user guide (70+ pages) | Primary reference |
 | **[STATUS.md](STATUS.md)** | Implementation status tracker | Contributors |
 | **[CREDENTIALS_SETUP.md](CREDENTIALS_SETUP.md)** | WRDS authentication guide | First-time users |

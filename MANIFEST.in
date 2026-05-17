@@ -1,0 +1,65 @@
+# MANIFEST.in - Include non-Python files in package distribution
+
+# Documentation
+include README.md
+include SKILL.md
+include STATUS.md
+include CREDENTIALS_SETUP.md
+include REPORTING_GUIDE.md
+include LICENSE
+
+# Configuration files
+recursive-include config *.yaml
+recursive-include config *.yml
+
+# Schemas
+recursive-include schemas *.yaml
+recursive-include schemas *.yml
+recursive-include schemas/parquet_schemas *.py
+
+# R scripts
+recursive-include src/r *.R
+
+# Quarto templates
+recursive-include src/quarto *.qmd
+recursive-include src/quarto/chunks *.qmd
+
+# Examples
+recursive-include examples *.yaml
+recursive-include examples *.yml
+recursive-include examples *.sh
+recursive-include examples *.md
+recursive-include examples *.csv
+recursive-include examples *.json
+
+# Tests
+recursive-include tests *.py
+recursive-include tests *.R
+recursive-include tests *.sh
+
+# Shell scripts
+include setup_credentials.sh
+include render_report.sh
+include run_all_tests.sh
+
+# Requirements
+include requirements.txt
+
+# Environment template
+include .env.example
+
+# Git files
+include .gitignore
+
+# Exclude compiled files
+global-exclude *.pyc
+global-exclude *.pyo
+global-exclude __pycache__
+global-exclude .DS_Store
+global-exclude *.so
+global-exclude *.rds
+
+# Exclude output directories
+prune output
+prune checkpoints
+prune .git

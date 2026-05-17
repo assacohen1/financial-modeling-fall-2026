@@ -4,7 +4,10 @@
       "Bash(wc:*)",
       "Bash(chmod:*)",
       "Bash(./test_implementation.sh:*)",
-      "Bash(./git_helper.sh:*)"
+      "Bash(./git_helper.sh:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(pip install:*)"
     ]
   }
 }
