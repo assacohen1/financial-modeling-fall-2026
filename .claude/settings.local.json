@@ -7,7 +7,9 @@
       "Bash(./git_helper.sh:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(pip install:*)"
+      "Bash(pip install:*)",
+      "Bash(./run_all_tests.sh:*)",
+      "Bash(python3:*)"
     ]
   }
 }

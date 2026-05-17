@@ -1,0 +1,16 @@
+{
+  "ticker": "SM",
+  "company_name": "SM Energy Company",
+  "cik": "0000893538",
+  "sic_code": "1311",
+  "sic_description": "Crude Petroleum & Natural Gas",
+  "industry": "Oil & Gas Exploration & Production",
+  "fiscal_year_end": "12-31",
+  "data_source": "test_dummy_data",
+  "extraction_date": "2026-05-16T22:00:00Z",
+  "periods_available": 5,
+  "period_type": "annual",
+  "currency": "USD",
+  "units": "thousands",
+  "note": "This is dummy cached data for framework testing only"
+}

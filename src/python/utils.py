@@ -56,7 +56,7 @@ def normalize_line_item_name(name: str) -> str:
     normalized = name.lower()
 
     # Replace common patterns
-    normalized = re.sub(r'[&\+]', 'and', normalized)
+    normalized = re.sub(r'[&\+]', '_and_', normalized)
     normalized = re.sub(r'[\(\)\[\]]', '', normalized)
     normalized = re.sub(r'[,\.]', '', normalized)
 
@@ -149,14 +149,14 @@ def format_period(period_date: date, period_type: str = 'annual',
 
 def safe_divide(numerator: Union[float, int, np.ndarray, pd.Series],
                 denominator: Union[float, int, np.ndarray, pd.Series],
-                default: float = 0.0) -> Union[float, np.ndarray, pd.Series]:
+                default: float = np.nan) -> Union[float, np.ndarray, pd.Series]:
     """
     Safely divide, handling zero denominators.
 
     Args:
         numerator: Numerator value(s)
         denominator: Denominator value(s)
-        default: Value to return when denominator is zero
+        default: Value to return when denominator is zero (default: np.nan)
 
     Returns:
         Result of division, with default where denominator is zero
@@ -187,9 +187,20 @@ def calculate_cagr(start_value: float, end_value: float, periods: int) -> float:
 
     Returns:
         CAGR as decimal (e.g., 0.05 for 5%)
+        Returns np.nan if start_value is zero or negative
+        Returns np.inf if end_value is positive and start_value is zero
     """
-    if start_value <= 0 or end_value <= 0 or periods <= 0:
-        return 0.0
+    if periods <= 0:
+        return np.nan
+
+    if start_value <= 0:
+        if end_value > 0:
+            return np.inf
+        else:
+            return np.nan
+
+    if end_value <= 0:
+        return np.nan
 
     return (end_value / start_value) ** (1 / periods) - 1
 
