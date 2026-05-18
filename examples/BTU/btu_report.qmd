@@ -1,0 +1,435 @@
+---
+title: "Peabody Energy (BTU) Monte Carlo Financial Model"
+subtitle: "Coal Price-Driven Valuation Analysis - Calibrated to Market"
+author: "Financial Modeling Fall 2026"
+date: today
+format:
+  pdf:
+    toc: true
+    toc-depth: 3
+    documentclass: article
+    geometry:
+      - margin=1in
+    fontsize: 11pt
+  html:
+    toc: true
+    toc-depth: 3
+    theme: cosmo
+    code-fold: true
+    self-contained: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{python}
+#| label: setup
+import pandas as pd
+import numpy as np
+import json
+from pathlib import Path
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+output_dir = Path("../../output/btu")
+valuation_df = pd.read_csv(output_dir / "valuation_distribution.csv")
+
+with open(output_dir / "summary_statistics.json", "r") as f:
+    summary = json.load(f)
+
+scenarios = {}
+for p in [5, 25, 50, 75, 95]:
+    scenarios[f"p{p:02d}"] = pd.read_csv(output_dir / f"scenario_p{p:02d}.csv")
+
+sns.set_style("whitegrid")
+plt.rcParams['figure.figsize'] = (10, 6)
+```
+
+# Executive Summary
+
+## Company Overview
+
+**Peabody Energy Corporation** (NYSE: BTU) is one of the world's largest pure-play coal producers. The company operates thermal and metallurgical coal mines across the US and Australia, with a strategic pivot toward metallurgical coal via the **Centurion mine**.
+
+## Model Calibration
+
+This model is **calibrated to actual FY2025 results** and current market pricing:
+
+| Metric | Actual/Market | Model |
+|--------|---------------|-------|
+| FY2025 Revenue | $3.9B | ~$3.8B |
+| FY2025 EBITDA | $304M | $345M (avg) |
+| Current Stock Price | ~$24 | Mean: $26 |
+
+## Key Themes Analyzed
+
+### Theme 1: Centurion Mine Impact
+
+- Production ramp: 3.2 Mt (2026) to 4.7 Mt (2028+)
+- Operating cost: $108/tonne
+- **Key driver**: 0.89 correlation between met coal and equity value
+
+### Theme 2: Financial Risk Factors
+
+- Operating leverage amplifies coal price swings
+- Queensland royalties (progressive, up to 25% above $225/t)
+- Reclamation liability: $847M prefunded
+- Single-mine concentration risk
+
+```{python}
+#| label: summary-metrics
+ev_stats = summary['equity_value_per_share']
+corr = summary['correlations']
+
+print("=" * 55)
+print("VALUATION SUMMARY")
+print("=" * 55)
+print(f"\nEquity Value per Share:")
+print(f"  Mean:   ${ev_stats['mean']:.2f}")
+print(f"  Median: ${ev_stats['median']:.2f}")
+print(f"  Std Dev: ${ev_stats['std']:.2f}")
+print(f"\n90% Confidence Interval: ${ev_stats['p05']:.2f} - ${ev_stats['p95']:.2f}")
+print(f"\nMarket Price: ~$24")
+print(f"Model Mean vs Market: {(ev_stats['mean']/24-1)*100:+.1f}%")
+print(f"\nCoal Price Correlations:")
+print(f"  Met coal:     {corr['met_price_vs_equity_value']:.3f}")
+print(f"  Thermal coal: {corr['thermal_price_vs_equity_value']:.3f}")
+```
+
+---
+
+# Model Parameters
+
+## Simulation Configuration
+
+| Parameter | Value |
+|-----------|-------|
+| Simulations | 10,000 |
+| Projection Horizon | 5 years (2026-2030) |
+| WACC | 11.5% |
+| Terminal Growth | 0.0% |
+
+## Coal Price Assumptions
+
+| Parameter | Thermal (Newcastle) | Met (PLV HCC) |
+|-----------|---------------------|---------------|
+| Starting Price | $120/t | $200/t |
+| Long-term Mean | $105/t | $190/t |
+| Volatility | 32% | 38% |
+| Correlation | 55% | |
+
+## Centurion Mine Schedule
+
+| Year | Production | Cost/t | Capex |
+|------|------------|--------|-------|
+| 2026 | 3.2 Mt | $108 | $100M |
+| 2027 | 4.2 Mt | $108 | $50M |
+| 2028+ | 4.7 Mt | $108 | $25M |
+
+---
+
+# Valuation Results
+
+## Distribution of Equity Value
+
+```{python}
+#| label: fig-distribution
+#| fig-cap: "Equity Value Distribution with Market Price Comparison"
+
+fig, ax = plt.subplots(figsize=(12, 7))
+
+ax.hist(valuation_df['equity_value_per_share'], bins=50, edgecolor='black',
+        alpha=0.7, color='steelblue')
+
+ax.axvline(ev_stats['median'], color='red', linestyle='--', linewidth=2.5,
+           label=f'Median: ${ev_stats["median"]:.2f}')
+ax.axvline(ev_stats['mean'], color='blue', linestyle='-', linewidth=2.5,
+           label=f'Mean: ${ev_stats["mean"]:.2f}')
+ax.axvline(24, color='purple', linestyle='-', linewidth=3,
+           label='Market: $24')
+ax.axvline(ev_stats['p05'], color='orange', linestyle=':', linewidth=2,
+           label=f'P05: ${ev_stats["p05"]:.2f}')
+ax.axvline(ev_stats['p95'], color='green', linestyle=':', linewidth=2,
+           label=f'P95: ${ev_stats["p95"]:.2f}')
+
+ax.set_xlabel('Equity Value per Share ($)', fontsize=12)
+ax.set_ylabel('Frequency', fontsize=12)
+ax.set_title('Peabody Energy (BTU): Valuation Distribution vs Market Price',
+             fontsize=14, fontweight='bold')
+ax.legend(loc='upper right', fontsize=10)
+ax.set_xlim(0, min(ev_stats['max'], 150))
+
+plt.tight_layout()
+plt.show()
+```
+
+## Statistical Summary
+
+```{python}
+#| label: tbl-stats
+stats_df = pd.DataFrame({
+    'Statistic': ['Mean', 'Median', 'Std Dev', 'P05 (Bear)', 'P25', 'P50', 'P75', 'P95 (Bull)'],
+    'Value': [
+        f"${ev_stats['mean']:.2f}",
+        f"${ev_stats['median']:.2f}",
+        f"${ev_stats['std']:.2f}",
+        f"${ev_stats['p05']:.2f}",
+        f"${ev_stats['p25']:.2f}",
+        f"${ev_stats['p50']:.2f}",
+        f"${ev_stats['p75']:.2f}",
+        f"${ev_stats['p95']:.2f}"
+    ]
+})
+print(stats_df.to_string(index=False))
+```
+
+### Key Insights
+
+- **Model Mean ($`{python} f"{ev_stats['mean']:.2f}"`) vs Market ($24)**: The model mean is within 10% of market price, suggesting reasonable calibration
+- **Wide Distribution**: The large spread (P05-P95) reflects coal price uncertainty and operating leverage
+- **Downside Risk**: Median below mean indicates significant scenarios where equity approaches zero
+
+---
+
+# Sensitivity Analysis
+
+## Met Coal Price (Primary Driver)
+
+```{python}
+#| label: fig-met-sensitivity
+#| fig-cap: "Met Coal Price Sensitivity - Primary Value Driver"
+
+fig, ax = plt.subplots(figsize=(12, 7))
+
+ax.scatter(valuation_df['avg_met_price'], valuation_df['equity_value_per_share'],
+           alpha=0.3, s=15, c='darkblue')
+
+z = np.polyfit(valuation_df['avg_met_price'], valuation_df['equity_value_per_share'], 1)
+p = np.poly1d(z)
+x_line = np.linspace(valuation_df['avg_met_price'].min(), valuation_df['avg_met_price'].max(), 100)
+ax.plot(x_line, p(x_line), "r-", linewidth=3, label='Trend')
+
+corr_met = corr['met_price_vs_equity_value']
+ax.set_xlabel('Average Met Coal Price ($/t PLV)', fontsize=12)
+ax.set_ylabel('Equity Value per Share ($)', fontsize=12)
+ax.set_title(f'Met Coal Price vs Equity Value\nCorrelation: {corr_met:.3f}',
+             fontsize=14, fontweight='bold')
+ax.legend()
+
+plt.tight_layout()
+plt.show()
+```
+
+The **0.89 correlation** to met coal price confirms that Centurion's economics dominate the equity story. Every $25/t increase in PLV adds approximately $`{python} f"{z[0]*25:.0f}"` to equity value per share.
+
+## Thermal Coal Price (Secondary Driver)
+
+```{python}
+#| label: fig-thermal-sensitivity
+#| fig-cap: "Thermal Coal Price Sensitivity"
+
+fig, ax = plt.subplots(figsize=(12, 7))
+
+ax.scatter(valuation_df['avg_thermal_price'], valuation_df['equity_value_per_share'],
+           alpha=0.3, s=15, c='darkorange')
+
+z_t = np.polyfit(valuation_df['avg_thermal_price'], valuation_df['equity_value_per_share'], 1)
+p_t = np.poly1d(z_t)
+x_line = np.linspace(valuation_df['avg_thermal_price'].min(), valuation_df['avg_thermal_price'].max(), 100)
+ax.plot(x_line, p_t(x_line), "r-", linewidth=3, label='Trend')
+
+corr_t = corr['thermal_price_vs_equity_value']
+ax.set_xlabel('Average Thermal Coal Price ($/t Newcastle)', fontsize=12)
+ax.set_ylabel('Equity Value per Share ($)', fontsize=12)
+ax.set_title(f'Thermal Coal vs Equity Value\nCorrelation: {corr_t:.3f}',
+             fontsize=14, fontweight='bold')
+ax.legend()
+
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+# Centurion Analysis (Theme 1)
+
+## EBITDA Contribution
+
+```{python}
+#| label: fig-centurion
+#| fig-cap: "Centurion Share of Segment EBITDA"
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+cent_pct = valuation_df['avg_centurion_ebitda_share'] * 100
+ax.hist(cent_pct, bins=40, edgecolor='black', alpha=0.7, color='darkgreen')
+ax.axvline(cent_pct.median(), color='red', linestyle='--', linewidth=2,
+           label=f'Median: {cent_pct.median():.1f}%')
+
+ax.set_xlabel('Centurion Share of Segment EBITDA (%)', fontsize=12)
+ax.set_ylabel('Frequency', fontsize=12)
+ax.set_title('Centurion Mine: EBITDA Contribution', fontsize=14, fontweight='bold')
+ax.legend()
+
+plt.tight_layout()
+plt.show()
+```
+
+Centurion contributes a median of **`{python} f"{cent_pct.median():.0f}"`%** of segment EBITDA, confirming its critical importance. This concentration creates execution risk - any operational issues at Centurion become equity-level events.
+
+---
+
+# Scenario Analysis
+
+## Percentile Scenarios
+
+```{python}
+#| label: tbl-scenarios
+scenario_data = []
+for p in [5, 25, 50, 75, 95]:
+    s = scenarios[f'p{p:02d}'].iloc[0]
+    scenario_data.append({
+        'Scenario': f'P{p:02d}',
+        'Met Price': f"${s['avg_met_price']:.0f}/t",
+        'Thermal': f"${s['avg_thermal_price']:.0f}/t",
+        'Equity/Share': f"${s['equity_value_per_share']:.2f}"
+    })
+
+print(pd.DataFrame(scenario_data).to_string(index=False))
+```
+
+## Scenario Comparison
+
+```{python}
+#| label: fig-scenarios
+#| fig-cap: "Equity Value Across Scenarios"
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+labels = ['P05\n(Bear)', 'P25', 'P50\n(Base)', 'P75', 'P95\n(Bull)']
+values = [ev_stats[f'p{p:02d}'] for p in [5, 25, 50, 75, 95]]
+colors = ['#d62728', '#ff7f0e', '#2ca02c', '#17becf', '#1f77b4']
+
+bars = ax.bar(labels, values, color=colors, edgecolor='black', linewidth=1.5)
+
+# Market price line
+ax.axhline(24, color='purple', linestyle='--', linewidth=2, label='Market: $24')
+
+for bar, val in zip(bars, values):
+    ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 1,
+            f'${val:.0f}', ha='center', fontsize=11, fontweight='bold')
+
+ax.set_ylabel('Equity Value per Share ($)', fontsize=12)
+ax.set_title('Scenario Analysis vs Market Price', fontsize=14, fontweight='bold')
+ax.legend()
+
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+# Risk Analysis (Theme 2)
+
+## Financial Risk Factors
+
+### 1. Coal Price Volatility
+
+```{python}
+print(f"Met coal correlation:     {corr['met_price_vs_equity_value']:.3f}")
+print(f"Thermal coal correlation: {corr['thermal_price_vs_equity_value']:.3f}")
+print(f"\nInterpretation: Met coal dominates - Centurion drives value")
+```
+
+### 2. Operating Leverage
+
+- Mining has ~50% fixed costs
+- In bear scenarios (P05), equity approaches $0
+- In bull scenarios (P95), equity exceeds $95
+
+### 3. Queensland Royalties
+
+Progressive royalty structure:
+
+- Base: 7.5% of revenue
+- 15% on price above $175/t
+- 25% on price above $225/t
+
+### 4. Reclamation Liability
+
+- $847M ARO (prefunded via $815M restricted cash)
+- Accretion ~4% annually
+- Creates cash flow drag of ~$50M/year
+
+## Value at Risk
+
+```{python}
+var_95 = ev_stats['mean'] - ev_stats['p05']
+print(f"Value at Risk (95%): ${var_95:.2f}/share")
+print(f"5% probability of losing >${var_95:.0f}/share from mean")
+```
+
+---
+
+# Financial Metrics
+
+## EBITDA and FCF Distribution
+
+```{python}
+#| label: fig-fcf
+#| fig-cap: "EBITDA and Free Cash Flow Distributions"
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+# EBITDA
+axes[0].hist(valuation_df['avg_ebitda'], bins=50, edgecolor='black', alpha=0.7, color='steelblue')
+axes[0].axvline(valuation_df['avg_ebitda'].median(), color='red', linestyle='--', linewidth=2,
+                label=f"Median: ${valuation_df['avg_ebitda'].median():.0f}M")
+axes[0].set_xlabel('Average EBITDA ($M)')
+axes[0].set_ylabel('Frequency')
+axes[0].set_title('EBITDA Distribution')
+axes[0].legend()
+
+# FCF
+axes[1].hist(valuation_df['avg_fcf'], bins=50, edgecolor='black', alpha=0.7, color='forestgreen')
+axes[1].axvline(valuation_df['avg_fcf'].median(), color='red', linestyle='--', linewidth=2,
+                label=f"Median: ${valuation_df['avg_fcf'].median():.0f}M")
+axes[1].set_xlabel('Average FCF ($M)')
+axes[1].set_ylabel('Frequency')
+axes[1].set_title('Free Cash Flow Distribution')
+axes[1].legend()
+
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+# Conclusion
+
+## Model vs Market
+
+| Metric | Model | Market |
+|--------|-------|--------|
+| Mean Value/Share | $`{python} f"{ev_stats['mean']:.2f}"` | ~$24 |
+| Implied EV | ~$3.3B | ~$3.0B |
+
+The model **reasonably approximates market pricing** when using:
+
+- Met coal at ~$200/t PLV
+- Thermal at ~$120/t Newcastle
+- 11.5% WACC reflecting ESG risk
+
+## Key Takeaways
+
+1. **Centurion dominates**: 0.89 correlation to met coal confirms single-mine story
+2. **High volatility**: Wide P05-P95 range reflects commodity leverage
+3. **Downside risk**: Significant scenarios where equity approaches zero
+4. **Calibration**: Model mean within 10% of market validates assumptions
+
+---
+
+*Model: BTU Monte Carlo v3 (Calibrated)*
+
+*Financial Modeling Fall 2026, Yeshiva University*
